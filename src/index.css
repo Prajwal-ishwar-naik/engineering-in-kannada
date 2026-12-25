@@ -4,25 +4,58 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
+    --color-bg: 250 247 242;              /* #FAF7F2 */
+    --color-bg-subtle: 243 238 230;       /* #F3EEE6 */
+    --color-surface: 255 255 255;         /* #FFFFFF */
+    --color-surface-elevated: 248 250 252;/* #F8FAFC */
+    --color-border: 226 232 240;          /* #E2E8F0 */
+    --color-ink: 30 41 59;                /* #1E293B */
+    --color-ink-muted: 71 85 105;         /* #475569 (WCAG AA on #FAF7F2 & #FFFFFF) */
+    --color-primary: 15 76 129;           /* #0F4C81 */
+    --color-on-primary: 255 255 255;      /* #FFFFFF */
+    --color-highlight: 229 169 60;        /* #E5A93C */
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 24px -12px rgba(15, 23, 42, 0.08);
+    --shadow-card-hover: 0 12px 32px -12px rgba(15, 76, 129, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
   }
+
+  .dark {
+    color-scheme: dark;
+    --color-bg: 11 15 25;                 /* #0B0F19 */
+    --color-bg-subtle: 15 21 36;          /* #0F1524 */
+    --color-surface: 19 27 46;            /* #131B2E */
+    --color-surface-elevated: 26 36 61;   /* #1A243D */
+    --color-border: 30 41 59;             /* #1E293B */
+    --color-ink: 248 250 252;             /* #F8FAFC */
+    --color-ink-muted: 148 163 184;       /* #94A3B8 (WCAG AA on #0B0F19 & #131B2E) */
+    --color-primary: 56 189 248;          /* #38BDF8 */
+    --color-on-primary: 11 15 25;         /* #0B0F19 */
+    --color-highlight: 245 158 11;        /* #F59E0B */
+    --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px -24px rgba(0, 0, 0, 0.85);
+    --shadow-card-hover: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 20px 44px -18px rgba(0, 0, 0, 0.9);
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-padding-top: 6rem;
   }
   body {
-    @apply bg-dark font-sans text-neutral-200 antialiased;
+    @apply bg-dark font-sans text-ink antialiased transition-colors duration-300;
     text-rendering: optimizeLegibility;
   }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
   ::selection {
-    @apply bg-primary text-dark;
+    background-color: rgb(var(--color-primary));
+    color: rgb(var(--color-on-primary));
   }
   :focus-visible {
     @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-dark;
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: #333 transparent;
+    scrollbar-color: rgb(var(--color-border)) transparent;
   }
 }
 
@@ -31,28 +64,28 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
   .card {
-    @apply rounded-2xl border border-white/[0.08] bg-white/[0.03] shadow-card;
+    @apply rounded-2xl border border-surface-border bg-surface shadow-card transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out;
   }
   .card-hover {
-    @apply transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-white/[0.05];
+    @apply hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover;
   }
   .btn {
     @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-primary text-dark hover:bg-primary-300 hover:shadow-glow;
+    @apply btn bg-primary text-ink-onPrimary hover:opacity-90 hover:shadow-glow;
   }
   .btn-secondary {
-    @apply btn border border-white/10 bg-white/[0.06] text-white hover:border-white/20 hover:bg-white/[0.1];
+    @apply btn border border-surface-border bg-surface text-ink hover:border-primary/40 hover:bg-surface-elevated;
   }
   .btn-ghost {
-    @apply btn text-neutral-300 hover:bg-white/[0.06] hover:text-white;
+    @apply btn text-ink-muted hover:bg-surface-elevated hover:text-ink;
   }
   .icon-btn {
-    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-neutral-400 transition duration-200 hover:bg-white/[0.08] hover:text-white active:scale-90;
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted transition duration-200 hover:bg-surface-elevated hover:text-ink active:scale-90;
   }
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/20;
+    @apply inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/25;
   }
   .eyebrow {
     @apply text-xs font-bold uppercase tracking-[0.18em] text-primary;
@@ -67,26 +100,63 @@
     box-decoration-break: clone;
   }
   .text-gradient {
-    @apply bg-gradient-to-br from-white via-white to-primary-200;
+    @apply bg-gradient-to-br from-ink via-ink to-primary;
   }
   .text-gradient-gold {
-    @apply bg-gradient-to-r from-primary-300 via-primary to-primary-600;
+    background-image: linear-gradient(110deg, rgb(var(--color-primary)), rgb(var(--color-highlight)));
   }
   .skeleton {
-    @apply relative overflow-hidden rounded-lg bg-white/[0.06] after:absolute after:inset-0 after:-translate-x-full after:animate-shimmer after:bg-gradient-to-r after:from-transparent after:via-white/[0.06] after:to-transparent;
+    @apply relative overflow-hidden rounded-lg bg-surface-elevated after:absolute after:inset-0 after:-translate-x-full after:animate-shimmer after:bg-gradient-to-r after:from-transparent after:via-primary/10 after:to-transparent;
   }
   /* Noto Sans Kannada's glyphs sit ~0.07em above the centre of their line box;
-     nudge them down so Kannada text looks centred in chips and buttons. */
+     give Kannada body text 1.75 line-height so ottaksharas never clip or feel cramped. */
+  .font-kannada {
+    line-height: 1.75;
+  }
   .kn-line {
     position: relative;
-    top: 0.07em;
-    line-height: 1.15;
+    top: 0.05em;
+    line-height: 1.45;
   }
   .bg-grid {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-image: linear-gradient(rgb(var(--color-ink) / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--color-ink) / 0.04) 1px, transparent 1px);
     background-size: 48px 48px;
   }
+}
+
+/* Light-mode surface text & border adaptations for existing utility classes */
+html:not(.dark) main .text-white,
+html:not(.dark) footer .text-white,
+html:not(.dark) header .text-white {
+  color: rgb(var(--color-ink));
+}
+html:not(.dark) .btn-primary.text-white,
+html:not(.dark) .bg-emerald-500 .text-white,
+html:not(.dark) .aspect-video .text-white {
+  color: #ffffff;
+}
+html:not(.dark) main .text-neutral-200,
+html:not(.dark) main .text-neutral-300,
+html:not(.dark) footer .text-neutral-300 {
+  color: rgb(var(--color-ink));
+}
+html:not(.dark) main .text-neutral-400,
+html:not(.dark) main .text-neutral-500,
+html:not(.dark) footer .text-neutral-400,
+html:not(.dark) footer .text-neutral-500,
+html:not(.dark) header .text-neutral-400 {
+  color: rgb(var(--color-ink-muted));
+}
+html:not(.dark) .bg-white\/\[0\.03\],
+html:not(.dark) .bg-white\/\[0\.04\],
+html:not(.dark) .bg-white\/\[0\.06\] {
+  background-color: rgb(var(--color-surface));
+}
+html:not(.dark) .border-white\/\[0\.06\],
+html:not(.dark) .border-white\/\[0\.08\],
+html:not(.dark) .border-white\/10 {
+  border-color: rgb(var(--color-border));
 }
 
 @layer utilities {
@@ -328,9 +398,11 @@ html[lang="kn"] .hero-title {
   display: block;
   /* Stacked conjuncts (ನ್ನ, ಲ್ಲಿ) hang well below the baseline; give lines room. */
   line-height: 1.55;
-  font-family: "Noto Sans Kannada", "Plus Jakarta Sans", sans-serif;
+  font-family: "Anek Kannada", "Noto Sans Kannada", "Inter", sans-serif;
 }
 html.translated-ltr main p,
-html[lang="kn"] main p {
-  line-height: 1.85;
+html[lang="kn"] main p,
+html[lang="kn"] main li,
+.prose :lang(kn) {
+  line-height: 1.75;
 }

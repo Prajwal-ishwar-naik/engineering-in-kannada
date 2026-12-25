@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { CheckCircle2, PlayCircle, Star } from "lucide-react";
 import { Course } from "../types";
 import { getVideos } from "../lib/catalog";
@@ -12,7 +13,7 @@ export function DifficultyBadge({ level, className }: { level: Course["difficult
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full bg-dark/60 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-primary ring-1 ring-inset ring-primary/40 backdrop-blur-md",
+        "inline-flex items-center rounded-full bg-slate-950/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-sky-300 ring-1 ring-inset ring-sky-400/40 backdrop-blur-md",
         className
       )}
     >
@@ -23,8 +24,8 @@ export function DifficultyBadge({ level, className }: { level: Course["difficult
 
 export function CourseThumbFallback({ title }: { title: string }) {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-dark-600 via-dark-700 to-primary/20 p-6">
-      <span className="text-center text-lg font-extrabold text-white/80">{title}</span>
+    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-primary/30 p-6">
+      <span className="text-center text-lg font-extrabold text-white/90">{title}</span>
     </div>
   );
 }
@@ -37,11 +38,14 @@ export const CourseCard = memo(function CourseCard({ course, index = 0 }: { cour
   const complete = total > 0 && done === total;
 
   return (
-    <article
-      className="card card-hover group relative flex animate-fade-up flex-col overflow-hidden"
-      style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
+    <motion.article
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.42, delay: Math.min(index, 8) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      className="card card-hover group relative flex flex-col overflow-hidden"
     >
-      <div className="relative aspect-video overflow-hidden bg-dark-600">
+      <div className="relative aspect-video overflow-hidden bg-slate-900">
         <Img
           src={course.thumbnail}
           alt={`${course.title} course thumbnail`}
@@ -50,34 +54,34 @@ export const CourseCard = memo(function CourseCard({ course, index = 0 }: { cour
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           fallback={<CourseThumbFallback title={course.title} />}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
         <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-dark shadow-glow">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-ink-onPrimary shadow-glow">
             <PlayCircle className="h-7 w-7" />
           </span>
         </div>
         <DifficultyBadge level={course.difficulty} className="absolute left-4 top-4" />
         {complete && (
-          <span className="absolute bottom-4 left-4 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-dark">
+          <span className="absolute bottom-4 left-4 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950">
             <CheckCircle2 className="h-3.5 w-3.5" /> Completed
           </span>
         )}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-bold leading-snug text-white">
+        <h3 className="text-lg font-bold leading-snug text-ink">
           <Link to={`/course/${course.id}`} className="after:absolute after:inset-0 focus:outline-none">
             {course.title}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-400">{course.description}</p>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">{course.description}</p>
 
         <div className="mt-auto pt-5">
           <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-            <span className="text-neutral-400">
+            <span className="text-ink-muted">
               {total} {total === 1 ? "lesson" : "lessons"}
             </span>
-            <span className={done ? "text-primary" : "text-neutral-500"}>
+            <span className={done ? "text-primary" : "text-ink-muted"}>
               {done > 0 ? `${done}/${total} · ${percent}%` : "Not started"}
             </span>
           </div>
@@ -85,17 +89,18 @@ export const CourseCard = memo(function CourseCard({ course, index = 0 }: { cour
         </div>
       </div>
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.92 }}
         onClick={() => toggleStar(course.id)}
         aria-pressed={starred}
         aria-label={starred ? "Remove from starred courses" : "Star this course"}
         className={cn(
-          "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-md transition active:scale-90",
-          starred ? "bg-primary text-dark" : "bg-black/40 text-white hover:bg-black/60"
+          "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-md transition",
+          starred ? "bg-highlight text-slate-950" : "bg-slate-950/60 text-white hover:bg-slate-950/80"
         )}
       >
         <Star className="h-4 w-4" fill={starred ? "currentColor" : "none"} />
-      </button>
-    </article>
+      </motion.button>
+    </motion.article>
   );
 });

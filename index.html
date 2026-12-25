@@ -10,8 +10,8 @@
       content="Learn programming in Kannada with structured video courses on Python, C, Data Structures and Algorithms and Web Development, plus notes and progress tracking."
     />
     <!--seo:end-->
-    <meta name="theme-color" content="#1A1A1A" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0B0F19" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="author" content="Engineering in Kannada" />
     <link rel="icon" type="%BRAND_LOGO_TYPE%" href="%BRAND_LOGO%" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site summary" />
@@ -22,8 +22,21 @@
     <link rel="preconnect" href="https://i.ytimg.com" />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap"
     />
+    <script>
+      // Apply saved theme before first paint to prevent flash of wrong theme.
+      try {
+        var savedTheme = localStorage.getItem("eik-theme");
+        var theme = savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        if (theme === "dark") document.documentElement.classList.add("dark");
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
   </head>
   <body>
     <div id="root"><!--app-html--></div>

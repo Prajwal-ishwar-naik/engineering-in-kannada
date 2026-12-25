@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "../lib/cn";
 
 interface ModalProps {
@@ -58,34 +59,46 @@ export function Modal({ open, onClose, children, label, className, position = "c
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      className={cn(
-        "fixed inset-0 z-[60] flex justify-center p-3 sm:p-6",
-        position === "top" ? "items-start pt-[10vh]" : "items-end sm:items-center"
+    <AnimatePresence>
+      {open && (
+        <div
+          className={cn(
+            "fixed inset-0 z-[60] flex justify-center p-3 sm:p-6",
+            position === "top" ? "items-start pt-[10vh]" : "items-end sm:items-center"
+          )}
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={label}
+            tabIndex={-1}
+            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className={cn(
+              "relative w-full overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-2xl outline-none",
+              className
+            )}
+          >
+            {children}
+          </motion.div>
+        </div>
       )}
-    >
-      <div
-        className="absolute inset-0 animate-fade-in bg-black/70 backdrop-blur-sm"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        tabIndex={-1}
-        className={cn(
-          "relative w-full animate-scale-in overflow-hidden rounded-2xl border border-white/10 bg-dark-700 shadow-2xl outline-none",
-          className
-        )}
-      >
-        {children}
-      </div>
-    </div>,
+    </AnimatePresence>,
     document.body
   );
 }

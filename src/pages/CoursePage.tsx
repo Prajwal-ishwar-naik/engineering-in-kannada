@@ -21,6 +21,7 @@ import { LessonRow } from "../components/LessonRow";
 import { NotesViewer } from "../components/NotesViewer";
 import { CourseCard, CourseThumbFallback, DifficultyBadge } from "../components/CourseCard";
 import { ProgressBar, ProgressRing } from "../components/ProgressRing";
+import { ScrollProgress } from "../components/ScrollProgress";
 import { EmptyState } from "../components/EmptyState";
 import { Img } from "../components/Img";
 import { Video } from "../types";
@@ -102,7 +103,8 @@ function CourseView({ courseId }: { courseId: string }) {
 
   return (
     <>
-      <div className="relative overflow-hidden border-b border-white/[0.06]">
+      <ScrollProgress />
+      <div className="relative overflow-hidden border-b border-surface-border">
         <div className="pointer-events-none absolute inset-0 opacity-30">
           <Img src={course.thumbnail} alt="" className="h-full w-full scale-110 object-cover blur-3xl" />
         </div>

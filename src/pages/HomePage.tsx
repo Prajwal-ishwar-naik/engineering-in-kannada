@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   BookOpen,
@@ -62,7 +63,12 @@ function Hero() {
       <div className="pointer-events-none absolute bottom-0 right-[10%] hidden h-72 w-72 rounded-full bg-[#E8112D]/[0.08] blur-[100px] lg:block" />
 
       <div className="container-page relative grid items-center gap-10 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pb-24 lg:pt-16">
-        <div className="animate-fade-up text-center lg:text-left">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="text-center lg:text-left"
+        >
           <span className="inline-flex h-9 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] pl-2 pr-4">
             <span className="flex h-5 w-5 overflow-hidden rounded-full ring-1 ring-white/20" aria-hidden="true">
               <span className="h-full w-1/2 bg-primary" />
@@ -106,11 +112,16 @@ function Hero() {
               <Youtube className="h-5 w-5 text-red-500" /> YouTube channel
             </a>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="relative mx-auto w-full max-w-[240px] animate-fade-in sm:max-w-[290px] lg:max-w-[310px]">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto w-full max-w-[240px] sm:max-w-[290px] lg:max-w-[310px]"
+        >
           <KarnatakaMap className="aspect-[400/621] w-full" />
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -184,10 +195,10 @@ function CourseCatalog() {
             aria-selected={filter === f.value}
             onClick={() => update("level", f.value)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition active:scale-[0.98]",
               filter === f.value
-                ? "border-primary bg-primary text-dark"
-                : "border-white/10 bg-white/[0.03] text-neutral-400 hover:border-white/20 hover:text-white"
+                ? "border-primary bg-primary text-ink-onPrimary"
+                : "border-surface-border bg-surface text-ink-muted hover:border-primary/40 hover:text-ink"
             )}
           >
             {f.value === "starred" && <Star className="h-3.5 w-3.5" fill={filter === f.value ? "currentColor" : "none"} />}
@@ -240,14 +251,21 @@ function Features() {
         </h2>
       </div>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {FEATURES.map(({ icon: Icon, title, body }) => (
-          <div key={title} className="card group p-6 transition hover:border-primary/25">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 transition group-hover:bg-primary group-hover:text-dark">
+        {FEATURES.map(({ icon: Icon, title, body }, i) => (
+          <motion.div
+            key={title}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="card card-hover group p-6"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 transition group-hover:bg-primary group-hover:text-ink-onPrimary">
               <Icon className="h-5 w-5" />
             </span>
-            <h3 className="mt-5 font-bold text-white">{title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-400">{body}</p>
-          </div>
+            <h3 className="mt-5 font-bold text-ink">{title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{body}</p>
+          </motion.div>
         ))}
       </div>
     </section>
@@ -258,7 +276,13 @@ function Community() {
   const latest = blogPosts[0];
   return (
     <section className="container-page grid gap-4 pt-6 lg:grid-cols-2">
-      <div className="card relative overflow-hidden p-8">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="card card-hover relative overflow-hidden p-8"
+      >
         <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
         <Github className="h-8 w-8 text-white" />
         <h3 className="mt-5 text-2xl font-extrabold text-white">This site is open source</h3>
@@ -273,7 +297,7 @@ function Community() {
             View leaderboard
           </Link>
         </div>
-      </div>
+      </motion.div>
       {latest && (
         <Link to={`/blogs/${latest.slug}`} className="card card-hover group relative flex flex-col overflow-hidden p-8">
           <p className="eyebrow">Latest from the blog</p>

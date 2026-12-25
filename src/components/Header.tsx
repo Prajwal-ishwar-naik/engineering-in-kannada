@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { NAV } from "../lib/nav";
 import { Logo } from "./Logo";
 import { TranslateToggle } from "./TranslateToggle";
@@ -15,6 +15,8 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const openSearch = useUIStore((s) => s.setSearchOpen);
+  const theme = useUIStore((s) => s.theme);
+  const toggleTheme = useUIStore((s) => s.toggleTheme);
   const savedCount = useProgressStore((s) => s.starredVideos.length);
   // Detected after mount so the prerendered HTML and first client render match.
   const [isMac, setIsMac] = useState(false);
@@ -34,14 +36,14 @@ export function Header() {
       className={cn(
         "sticky top-0 z-50 border-b transition-colors duration-300",
         scrolled || menuOpen
-          ? "border-white/[0.08] bg-dark/80 backdrop-blur-xl backdrop-saturate-150"
+          ? "border-surface-border bg-dark/85 backdrop-blur-xl backdrop-saturate-150"
           : "border-transparent bg-dark/0"
       )}
     >
       <div className="container-page flex h-16 items-center justify-between gap-2 sm:h-[72px] sm:gap-4">
         <Logo />
 
-        <nav className="hidden items-center gap-1 rounded-full border border-white/[0.06] bg-white/[0.03] p-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 rounded-full border border-surface-border bg-surface/80 p-1 lg:flex" aria-label="Main">
           {NAV.map(({ to, label, match }) => {
             const active = match(pathname);
             return (
@@ -50,7 +52,7 @@ export function Header() {
                 to={to}
                 className={cn(
                   "relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
-                  active ? "bg-primary text-dark" : "text-neutral-400 hover:text-white"
+                  active ? "bg-primary text-ink-onPrimary" : "text-ink-muted hover:text-ink"
                 )}
               >
                 {label}
@@ -68,13 +70,22 @@ export function Header() {
           {/* On the narrowest phones this moves into the menu to make room for the logo. */}
           <TranslateToggle className="hidden min-[360px]:flex" />
           <button
+            type="button"
+            onClick={toggleTheme}
+            className="icon-btn border border-surface-border bg-surface/70"
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4 text-highlight" /> : <Moon className="h-4 w-4 text-primary" />}
+          </button>
+          <button
             onClick={() => openSearch(true)}
-            className="group flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] pl-3 pr-2 text-sm text-neutral-400 transition hover:border-white/20 hover:text-white"
+            className="group flex h-9 items-center gap-2 rounded-full border border-surface-border bg-surface/70 pl-3 pr-2 text-sm text-ink-muted transition hover:border-primary/40 hover:text-ink active:scale-[0.98]"
             aria-label="Search"
           >
             <Search className="h-4 w-4" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-neutral-400 sm:inline">
+            <kbd className="hidden rounded-md border border-surface-border bg-surface-elevated px-1.5 py-0.5 font-sans text-[10px] font-semibold text-ink-muted sm:inline">
               {isMac ? "⌘" : "Ctrl"} K
             </kbd>
           </button>

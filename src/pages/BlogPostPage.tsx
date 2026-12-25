@@ -1,30 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Calendar, Clock, Share2 } from "lucide-react";
 import { formatDate, getBlogSummary, readingTime, blogPosts } from "../lib/blog";
 import { blogContent } from "../lib/blogContent";
 import { shareLink } from "../lib/share";
+import { ScrollProgress } from "../components/ScrollProgress";
 import { NotFoundPage } from "./NotFoundPage";
 
 const Markdown = lazy(() => import("../components/Markdown"));
-
-function ReadingProgress() {
-  const [progress, setProgress] = useState(0);
-  useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return (
-    <div className="fixed inset-x-0 top-0 z-[55] h-0.5">
-      <div className="h-full bg-primary shadow-[0_0_10px_rgba(255,215,0,0.7)]" style={{ width: `${progress}%` }} />
-    </div>
-  );
-}
 
 export function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -46,9 +29,9 @@ export function BlogPostPage() {
 
   return (
     <>
-      <ReadingProgress />
+      <ScrollProgress />
       <article>
-        <header className="relative overflow-hidden border-b border-white/[0.06]">
+        <header className="relative overflow-hidden border-b border-surface-border">
           <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
           <div className="container-page relative max-w-4xl py-10 sm:py-16">
             <Link to="/blogs" className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-400 transition hover:text-primary">
@@ -103,7 +86,7 @@ export function BlogPostPage() {
           {content === null ? (
             <ArticleSkeleton />
           ) : (
-            <div className="prose prose-invert max-w-none prose-headings:font-extrabold prose-headings:tracking-tight prose-h2:mt-12 prose-p:leading-8 sm:prose-lg">
+            <div className="prose max-w-none dark:prose-invert prose-headings:font-extrabold prose-headings:tracking-tight prose-h2:mt-12 prose-p:leading-[1.75] sm:prose-lg">
               <Suspense fallback={<ArticleSkeleton />}>
                 <Markdown>{content}</Markdown>
               </Suspense>

@@ -4,7 +4,6 @@ import { ArrowLeft, Calendar, Clock, Share2 } from "lucide-react";
 import { formatDate, getBlogSummary, readingTime, blogPosts } from "../lib/blog";
 import { blogContent } from "../lib/blogContent";
 import { shareLink } from "../lib/share";
-import { ScrollProgress } from "../components/ScrollProgress";
 import { NotFoundPage } from "./NotFoundPage";
 
 const Markdown = lazy(() => import("../components/Markdown"));
@@ -29,7 +28,6 @@ export function BlogPostPage() {
 
   return (
     <>
-      <ScrollProgress />
       <article>
         <header className="relative overflow-hidden border-b border-surface-border">
           <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />

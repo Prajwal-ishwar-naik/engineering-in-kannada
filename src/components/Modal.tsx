@@ -85,12 +85,12 @@ export function Modal({ open, onClose, children, label, className, position = "c
             aria-modal="true"
             aria-label={label}
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 0.94, y: 10 }}
+            transition={{ type: "spring", stiffness: 320, damping: 24 }}
             className={cn(
-              "relative w-full overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-2xl outline-none",
+              "glass-panel relative w-full overflow-hidden rounded-2xl shadow-2xl outline-none",
               className
             )}
           >

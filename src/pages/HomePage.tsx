@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   BookOpen,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { CourseCard } from "../components/CourseCard";
 import { KarnatakaMap } from "../components/KarnatakaMap";
+import { SpotlightCard } from "../components/MotionPrimitives";
 import { useIsTranslated } from "../lib/useIsTranslated";
 import { EmptyState } from "../components/EmptyState";
 import { YOUTUBE_CHANNEL } from "../lib/socials";
@@ -51,34 +52,67 @@ export function HomePage() {
   );
 }
 
+const heroContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08, delayChildren: 0.04 },
+  },
+};
+
+const heroItem = {
+  hidden: { opacity: 0, y: 18, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: "spring", stiffness: 280, damping: 24 },
+  },
+};
+
 function Hero() {
   const translated = useIsTranslated();
   const lastWatched = useProgressStore((s) => s.lastWatched);
   const resume = lastWatched && findLesson(lastWatched.videoId);
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const mapY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const mapScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, 24]);
 
   return (
-    <section className="relative overflow-hidden">
+    <section ref={heroRef} className="relative overflow-hidden">
       <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]" />
-      <div className="pointer-events-none absolute -top-48 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-primary/[0.12] blur-[120px] lg:left-[72%]" />
-      <div className="pointer-events-none absolute bottom-0 right-[10%] hidden h-72 w-72 rounded-full bg-[#E8112D]/[0.08] blur-[100px] lg:block" />
+      <div className="pointer-events-none absolute -top-48 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-primary/[0.14] blur-[130px] lg:left-[72%]" />
+      <div className="pointer-events-none absolute bottom-0 right-[10%] hidden h-72 w-72 rounded-full bg-secondary/[0.16] blur-[110px] lg:block" />
 
       <div className="container-page relative grid items-center gap-10 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pb-24 lg:pt-16">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          variants={heroContainer}
+          initial="hidden"
+          animate="visible"
+          style={{ y: copyY }}
           className="text-center lg:text-left"
         >
-          <span className="inline-flex h-9 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] pl-2 pr-4">
+          <motion.span
+            variants={heroItem}
+            className="glass-panel inline-flex h-9 items-center gap-2.5 rounded-full pl-2 pr-4"
+          >
             <span className="flex h-5 w-5 overflow-hidden rounded-full ring-1 ring-white/20" aria-hidden="true">
               <span className="h-full w-1/2 bg-primary" />
-              <span className="h-full w-1/2 bg-[#E8112D]" />
+              <span className="h-full w-1/2 bg-secondary" />
             </span>
             <span className="kn-line notranslate font-kannada text-[13px] font-semibold text-primary" translate="no">
               ನಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ತಂತ್ರಜ್ಞಾನ
             </span>
-          </span>
-          <h1 className="hero-title mt-6 text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-[4.25rem]">
+          </motion.span>
+          <motion.h1
+            variants={heroItem}
+            className="hero-title mt-6 text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-[4.25rem]"
+          >
             {/* Google Translate mangles the <br>, so the Kannada page gets a hand-written title. */}
             {translated ? (
               <span className="hero-title-kn notranslate" translate="no">
@@ -92,32 +126,39 @@ function Hero() {
                 in <span className="text-gradient-gold">Kannada.</span>
               </>
             )}
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-neutral-400 lg:mx-0">
+          </motion.h1>
+          <motion.p
+            variants={heroItem}
+            className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink-muted lg:mx-0"
+          >
             Quality technical education in Kannada, accessible to everyone. Start your learning
             journey today with carefully curated courses, notes and practice.
-          </p>
+          </motion.p>
 
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+          <motion.div
+            variants={heroItem}
+            className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start"
+          >
             {resume ? (
-              <Link to={`/course/${resume.course.id}#lesson-${resume.video.id}`} className="btn-primary px-6 py-3.5 text-[15px]">
-                <PlayCircle className="h-5 w-5" /> Continue learning
+              <Link to={`/course/${resume.course.id}#lesson-${resume.video.id}`} className="btn-primary group px-6 py-3.5 text-[15px]">
+                <PlayCircle className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" /> Continue learning
               </Link>
             ) : (
-              <a href="#courses" className="btn-primary px-6 py-3.5 text-[15px]">
-                Explore courses <ArrowRight className="h-4 w-4" />
+              <a href="#courses" className="btn-primary group px-6 py-3.5 text-[15px]">
+                Explore courses <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </a>
             )}
-            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noopener noreferrer" className="btn-secondary px-6 py-3.5 text-[15px]">
-              <Youtube className="h-5 w-5 text-red-500" /> YouTube channel
+            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noopener noreferrer" className="btn-secondary group px-6 py-3.5 text-[15px]">
+              <Youtube className="h-5 w-5 text-red-500 transition-transform duration-200 group-hover:scale-110" /> YouTube channel
             </a>
-          </div>
+          </motion.div>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, scale: 0.92, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 220, damping: 24, delay: 0.16 }}
+          style={{ y: mapY, scale: mapScale }}
           className="relative mx-auto w-full max-w-[240px] sm:max-w-[290px] lg:max-w-[310px]"
         >
           <KarnatakaMap className="aspect-[400/621] w-full" />
@@ -188,23 +229,39 @@ function CourseCatalog() {
       </div>
 
       <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter courses">
-        {FILTERS.map((f) => (
-          <button
-            key={f.value}
-            role="tab"
-            aria-selected={filter === f.value}
-            onClick={() => update("level", f.value)}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition active:scale-[0.98]",
-              filter === f.value
-                ? "border-primary bg-primary text-ink-onPrimary"
-                : "border-surface-border bg-surface text-ink-muted hover:border-primary/40 hover:text-ink"
-            )}
-          >
-            {f.value === "starred" && <Star className="h-3.5 w-3.5" fill={filter === f.value ? "currentColor" : "none"} />}
-            {f.label}
-          </button>
-        ))}
+        {FILTERS.map((f) => {
+          const active = filter === f.value;
+          return (
+            <motion.button
+              key={f.value}
+              role="tab"
+              aria-selected={active}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
+              onClick={() => update("level", f.value)}
+              className={cn(
+                "relative inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition",
+                active
+                  ? "border-primary/40 text-white"
+                  : "border-white/[0.08] bg-[#0F111A]/75 text-ink-muted hover:border-primary/30 hover:text-white"
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="course-filter-pill"
+                  transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                  className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/90 to-secondary/90 shadow-glow"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                {f.value === "starred" && <Star className="h-3.5 w-3.5" fill={active ? "currentColor" : "none"} />}
+                {f.label}
+              </span>
+            </motion.button>
+          );
+        })}
       </div>
 
       {results.length ? (
@@ -252,20 +309,13 @@ function Features() {
       </div>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map(({ icon: Icon, title, body }, i) => (
-          <motion.div
-            key={title}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="card card-hover group p-6"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 transition group-hover:bg-primary group-hover:text-ink-onPrimary">
-              <Icon className="h-5 w-5" />
+          <SpotlightCard key={title} delay={i * 0.08} className="p-6">
+            <span className="relative z-10 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/30 transition duration-300 group-hover:scale-110 group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-secondary group-hover:text-white group-hover:shadow-glow">
+              <Icon className="h-5 w-5 transition-transform duration-300 group-hover:rotate-6" />
             </span>
-            <h3 className="mt-5 font-bold text-ink">{title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{body}</p>
-          </motion.div>
+            <h3 className="relative z-10 mt-5 font-bold text-white">{title}</h3>
+            <p className="relative z-10 mt-2 text-sm leading-relaxed text-ink-muted">{body}</p>
+          </SpotlightCard>
         ))}
       </div>
     </section>
@@ -276,20 +326,14 @@ function Community() {
   const latest = blogPosts[0];
   return (
     <section className="container-page grid gap-4 pt-6 lg:grid-cols-2">
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="card card-hover relative overflow-hidden p-8"
-      >
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
-        <Github className="h-8 w-8 text-white" />
-        <h3 className="mt-5 text-2xl font-extrabold text-white">This site is open source</h3>
-        <p className="mt-2 max-w-md text-neutral-400">
+      <SpotlightCard className="p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
+        <Github className="relative z-10 h-8 w-8 text-white transition-transform duration-300 group-hover:scale-110" />
+        <h3 className="relative z-10 mt-5 text-2xl font-extrabold text-white">This site is open source</h3>
+        <p className="relative z-10 mt-2 max-w-md text-ink-muted">
           Add a course, fix a bug or write a blog, and climb the contributor leaderboard.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="relative z-10 mt-6 flex flex-wrap gap-3">
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
             <Github className="h-4 w-4" /> Contribute
           </a>
@@ -297,7 +341,7 @@ function Community() {
             View leaderboard
           </Link>
         </div>
-      </motion.div>
+      </SpotlightCard>
       {latest && (
         <Link to={`/blogs/${latest.slug}`} className="card card-hover group relative flex flex-col overflow-hidden p-8">
           <p className="eyebrow">Latest from the blog</p>

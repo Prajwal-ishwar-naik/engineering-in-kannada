@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useLocation, useOutlet } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { Header } from "./Header";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { SeoHead } from "./SeoHead";
 import { Footer } from "./Footer";
 import { Toaster } from "./Toaster";
 import { BackToTop } from "./BackToTop";
+import { ScrollProgress } from "./ScrollProgress";
+import { ClickSpark } from "./MotionPrimitives";
 import { useUIStore } from "../store/ui";
 import { initAnalytics, pageview } from "../lib/analytics";
 
@@ -42,6 +45,7 @@ function useScrollManagement() {
 
 export function Layout() {
   const location = useLocation();
+  const outlet = useOutlet();
   const searchOpen = useUIStore((s) => s.searchOpen);
   const setSearchOpen = useUIStore((s) => s.setSearchOpen);
   useScrollManagement();
@@ -67,7 +71,21 @@ export function Layout() {
   }, [setSearchOpen]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col bg-[#050508]">
+      {/* Ambient futuristic radial gradient blobs */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+        <div
+          className="ambient-blob absolute -left-32 -top-32 h-[34rem] w-[34rem] rounded-full blur-[130px]"
+          style={{ background: "radial-gradient(circle, rgba(0, 240, 255, 0.16), transparent 70%)" }}
+        />
+        <div
+          className="ambient-blob-delayed absolute -right-32 top-1/4 h-[36rem] w-[36rem] rounded-full blur-[140px]"
+          style={{ background: "radial-gradient(circle, rgba(112, 0, 255, 0.18), transparent 70%)" }}
+        />
+      </div>
+
+      <ScrollProgress />
+      <ClickSpark />
       <a
         href="#main"
         className="sr-only z-[80] rounded-lg bg-primary px-4 py-2 font-semibold text-dark focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -77,9 +95,19 @@ export function Layout() {
       <SeoHead />
       <AnnouncementBar />
       <Header />
-      <main id="main" className="flex-1">
+      <main id="main" className="relative z-10 flex-1">
         <Suspense fallback={<PageFallback />}>
-          <Outlet />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {outlet}
+            </motion.div>
+          </AnimatePresence>
         </Suspense>
       </main>
       <Footer />

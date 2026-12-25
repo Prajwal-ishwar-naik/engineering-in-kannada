@@ -1,4 +1,5 @@
 import { memo, useRef } from "react";
+import { motion } from "framer-motion";
 import { Check, Code2, ExternalLink, FileText, Play, Share2, Star } from "lucide-react";
 import { Course, Video } from "../types";
 import { getVideos, isGithubMarkdown, lessonTitle, youtubeThumb } from "../lib/catalog";
@@ -71,8 +72,10 @@ export const LessonRow = memo(function LessonRow({
   const practice = video.codingQuestionUrl?.trim();
 
   return (
-    <li
+    <motion.li
       id={`lesson-${video.id}`}
+      whileHover={{ x: 4 }}
+      transition={{ type: "spring", stiffness: 360, damping: 26 }}
       className={cn(
         "group relative flex gap-3 rounded-2xl border p-3 transition-all duration-300 sm:gap-4 sm:p-4",
         highlighted
@@ -83,20 +86,23 @@ export const LessonRow = memo(function LessonRow({
         completed && !highlighted && "opacity-80 hover:opacity-100"
       )}
     >
-      <button
+      <motion.button
         ref={checkRef}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.9 }}
+        transition={{ type: "spring", stiffness: 420, damping: 22 }}
         onClick={toggleComplete}
         aria-pressed={completed}
         aria-label={completed ? `Mark “${title}” as not done` : `Mark “${title}” as done`}
         className={cn(
-          "mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-all duration-300 active:scale-90",
+          "mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors duration-300",
           completed
-            ? "border-emerald-500 bg-emerald-500 text-dark"
-            : "border-white/15 text-neutral-400 hover:border-primary hover:text-primary"
+            ? "border-emerald-400 bg-emerald-400 text-[#050508]"
+            : "border-white/15 text-ink-muted hover:border-primary hover:text-primary"
         )}
       >
         {completed ? <Check className="h-4 w-4" strokeWidth={3} /> : index + 1}
-      </button>
+      </motion.button>
 
       {thumb && (
         <a
@@ -186,6 +192,6 @@ export const LessonRow = memo(function LessonRow({
           )}
         </div>
       </div>
-    </li>
+    </motion.li>
   );
 });
